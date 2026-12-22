@@ -1,3 +1,19 @@
+# dexavyr:installed
+/.dexavyr/runtime/
+/.dexavyr/installed.json
+# /dexavyr:installed
+
+# Local maintenance tooling and board data.
+/.dexavyr/
+/.dexavyr-local/
+/.dexboard/
+/.agents/
+/.codex/
+/docs/dexavyr/
+/AGENTS.md
+/AGENTS.override.md
+/Open DexBoard.cmd
+
 # Logs
 logs
 *.log
