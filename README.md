@@ -31,6 +31,8 @@ node scripts/bootstrap-tools.mjs
 
 A repeat run should report `No changes`. To use checkouts in other locations, pass the Dexavyr path first and the DexBoard path second in both commands. If a pin is missing, obtain that exact commit from the trusted source.
 
+For an existing install, use the pinned Dexavyr source and runtime digest in `scripts/bootstrap-tools.mjs`. From the portfolio root, preview `node ../dexavyr/scripts/project.js update . --pin=<runtime-digest> --dry-run`. Review the preview, repeat without `--dry-run`, then rerun the bootstrap preview.
+
 ### Open the private board
 
 ```sh
