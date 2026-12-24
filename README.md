@@ -1,6 +1,6 @@
 # Diego Renzo Sariol’s Portfolio
 
-This repository contains the React and Vite source for [sariold.github.io](https://sariold.github.io).
+[sariol.dev](https://sariol.dev) is an interactive train ride built with React, TypeScript and Vite. The four stops cover my experience, skills, research and GitHub projects.
 
 ## Run the site locally
 
@@ -11,7 +11,18 @@ npm ci
 npm run dev
 ```
 
-Open the loopback URL printed by Vite. Use `npm run lint` to check the source, `npm run build` to create the site in `dist/`, and `npm run preview` to inspect that build.
+Open the loopback URL printed by Vite. Use `npm run build` to create the site in `dist/` and `npm run preview` to inspect that build.
+
+## Check a change
+
+After `npm ci`, install WebKit once and run the same checks as the pull request workflow.
+
+```sh
+npx playwright install webkit
+npm run check
+```
+
+On Linux, use `npx playwright install --with-deps webkit` for system libraries. The check runs lint, type checking, a production build and Playwright tests at desktop and phone sizes. To rerun only the browser tests against an existing build, use `npm test`. The tests start a temporary preview on loopback port 4183.
 
 ## Bootstrap local project tooling
 
