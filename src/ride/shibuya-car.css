@@ -1,0 +1,26 @@
+.shibuya-car-scene, .shibuya-car-texture { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shibuya-car-scene {
+    display: block;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .shibuya-car {
+    position: absolute;
+    visibility: hidden;
+    width: 8%;
+    height: auto;
+    transform-origin: 50% 72.22%;
+  }
+  .shibuya-car-haze {
+    width: 3%;
+    height: 1.5%;
+    left: var(--shibuya-haze-x, 0%);
+    top: var(--shibuya-haze-y, 0%);
+    opacity: var(--shibuya-haze-opacity, 0);
+    transform: translate(-50%, -80%);
+    background: radial-gradient(ellipse at 55% 67%, #a9adbd92, transparent 70%);
+  }
+}

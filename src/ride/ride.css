@@ -1,0 +1,457 @@
+body { margin: 0; background: #161e1d; }
+.ride {
+  --position: 0%;
+  --panel-color: #202826;
+  --bar: clamp(62px, 8vh, 84px);
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--bar);
+  overflow: hidden;
+  color: #fff6dc;
+  font: 500 16px system-ui, sans-serif;
+}
+.scene {
+  position: relative;
+  container-type: inline-size;
+  width: min(100vw, calc((100dvh - var(--bar)) * 1.93));
+  aspect-ratio: 1672 / 941;
+  place-self: center;
+  overflow: hidden;
+  background: #92c5ea;
+}
+.scene div, .scene img { position: absolute; }
+.scene img { inset: 0; width: 100%; height: 100%; }
+.strip { will-change: transform; }
+.layer-0 { top: 10%; height: 86%; }
+.layer-1 { top: 25%; height: 62%; }
+.layer-2 { top: -14%; height: 91%; }
+.station { inset: -15% 0 5% -6%; transform: translate3d(var(--offset, 100%), 0, 0); }
+.tunnel { inset: 0; transform: translateX(100%); will-change: transform; pointer-events: none; }
+.tunnel img:nth-child(2) { left: 150%; }
+.tunnel img:last-child {
+  left: 75%;
+  mask-image: linear-gradient(to right, transparent, black 24%, black 76%, transparent);
+}
+.arrived .tunnel { display: none; }
+.cabin { inset: -.35% -.45% 0 0; pointer-events: none; }
+.strap-rail {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 70.215%;
+  height: 16.047%;
+  overflow: hidden;
+}
+.strap {
+  transform-origin: 0 41px;
+  transform: rotate(var(--strap-angle, 0deg));
+}
+.arrived .strap { transform: none; }
+.doors { left: 72.67%; top: 14.56%; width: 24.05%; height: 77.8%; overflow: hidden; }
+.doors .left { width: 51.1%; }
+.doors .right { left: 50.99%; width: 49.01%; }
+.lcd {
+  left: 74.52%; top: 5.63%; width: 20.34%; height: 6.91%;
+  display: grid; place-items: center;
+}
+.lcd span {
+  position: relative; color: #ffda76; letter-spacing: .07em;
+  font: bold 1.13cqw monospace; text-shadow: 0 0 .35em #ffc44e88;
+}
+.lcd-display { display: none; }
+.bench-items { display: block; inset: 0; }
+.bench-items div {
+  bottom: 17.5%;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 .22cqw .15cqw #28170780);
+}
+.newspaper {
+  left: 12%; width: 13%; height: 8%;
+}
+.newspaper-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.ticket {
+  left: 17.5%; width: 5.2%; height: 2.5%;
+  transform: translateY(-85%) rotate(-8deg);
+  background-image: url("./assets/train/paper-ticket.png");
+}
+.sandwich {
+  left: 27%; width: 4.6%; aspect-ratio: 468 / 588;
+  background-image: url("./assets/train/egg-sando.png");
+}
+.arrived .newspaper-art image { filter: none; }
+@media (prefers-reduced-motion: reduce) { .newspaper-art image { filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ride:not(.arrived) .lcd > span { visibility: hidden; }
+  .ride:not(.arrived) .lcd-display {
+    display: block;
+    inset: 22% 6%;
+    overflow: hidden;
+  }
+  .lcd-roll {
+    inset: 0 auto 0 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .lcd-roll span {
+    flex: 0 0 100%;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .lcd-roll .lcd-next {
+    flex-basis: auto;
+    padding-inline: 2cqw;
+  }
+  .lcd-roll b { font-weight: inherit; }
+}
+.arrived .station { --offset: 0% !important; }
+.arrived .doors img, .arrived .strip { visibility: hidden; }
+.arrived .cabin { transform: none !important; }
+.ride nav {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem;
+  background: linear-gradient(#343d39, var(--panel-color) 52%);
+  padding: 0 3vw;
+  box-shadow: 0 -1px #55625a, inset 0 1px #ffffff14;
+}
+.ride nav a, .ride button {
+  display: inline-flex; align-items: center; gap: .55em;
+  text-decoration: none; color: inherit;
+}
+.ride button { background: none; font: inherit; cursor: pointer; border: none; }
+.ride .play { box-sizing: border-box; justify-content: center; width: 2.65em; height: 2.65em; padding: 0; border: 1px solid #ffffff52; border-radius: 50%; }
+.ride nav .shortcut {
+  background: #f5d58e; color: #202439; font-weight: 650;
+  box-sizing: border-box; height: 2.65em; padding: 0 1.2em; border-radius: 2em;
+}
+.ride nav a:hover, .ride button:hover { color: #fff; }
+.ride nav .shortcut:hover { background: #ffe9b7; color: #202439; }
+.route-strip { display: contents; }
+.route-status, .route-next, .ride-identity, .control-label { display: none; }
+.route {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: min(100vw - 760px, 820px); height: 54px;
+  display: flex; color: #dddfea; font-size: clamp(12px, 1vw, 16px);
+}
+.route-stops { display: flex; width: 100%; }
+.route button {
+  position: relative; z-index: 1; flex: 1; padding: 23px 0 0; justify-content: center;
+  white-space: nowrap;
+}
+.route button::before {
+  content: ""; position: absolute; top: 28%; transform: translateY(-50%);
+  width: 9px; height: 9px; border: 2px solid #c9cee0;
+  border-radius: 50%; background: var(--panel-color);
+}
+.route button.passed::before { background: #f5d58e; border-color: #f5d58e; }
+.route button.target { color: #ffdb8d; font-weight: 700; }
+.route button.target::before, .route button:hover::before {
+  border-color: #ffdb8d; box-shadow: 0 0 0 4px #ffdc9029;
+}
+.route button:hover, .route button:focus-visible { text-decoration: underline; }
+.track {
+  position: absolute; top: 28%; transform: translateY(-50%); height: 3px;
+  left: 10%; width: 80%; z-index: 2; pointer-events: none;
+}
+.track { clip-path: inset(-22px -12.5%); }
+.track span { position: absolute; height: 100%; }
+.track svg {
+  position: absolute; top: 50%; left: 0;
+  transform: translate(-50%,-50%); color: #ffdb8d;
+  background: var(--panel-color); padding: 3px; font-size: 17px;
+}
+
+.route-stops::before {
+  content: ""; position: absolute; inset: calc(28% - 1.5px) 10% auto;
+  height: 3px; background: #afb5cd;
+}
+.sr { position: absolute; clip-path: inset(50%); }
+@media (max-width: 1180px) { .route { width: calc(100vw - 590px); } }
+@media (min-width: 961px) {
+  .ride {
+    --route-height: 56px;
+    --bar: 66px;
+    --panel-edge: #394741;
+    --muted-label: #b7c4bd;
+    --current-stop: #b9edce;
+    --upcoming-stop: #f5d58e;
+    --panel-inset: clamp(18px, 2.5vw, 48px);
+    grid-template-rows: var(--route-height) minmax(0, 1fr) var(--bar);
+    background: #161e1d;
+    color: #f2f3e9;
+  }
+  .ride.night {
+    background: #101425;
+  }
+  .scene {
+    grid-row: 2;
+    width: min(100vw, calc((100dvh - var(--route-height) - var(--bar)) * 1672 / 941));
+  }
+  .route-strip {
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: clamp(142px, 15vw, 236px) minmax(0, 1fr);
+    align-items: stretch;
+    padding-inline: var(--panel-inset);
+    background: var(--panel-color);
+    border-bottom: 1px solid var(--panel-edge);
+  }
+  .route-status {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border-right: 1px solid var(--panel-edge);
+  }
+  .route-status > svg {
+    box-sizing: content-box;
+    width: 15px;
+    height: 15px;
+    padding: 6px;
+    border: 1px solid var(--panel-edge);
+    border-radius: 5px;
+    color: var(--upcoming-stop);
+  }
+  .arrived .route-status > svg { color: var(--current-stop); }
+  .route-status small, .ride-identity span {
+    display: block;
+    color: var(--muted-label);
+    font-size: 11px;
+  }
+  .route-status small {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .route-status strong, .ride-identity strong { font-size: 13px; font-weight: 650; }
+  .route {
+    position: relative;
+    left: auto;
+    width: 100%;
+    height: auto;
+    transform: none;
+    color: var(--muted-label);
+    font-size: 12px;
+  }
+  .route button { padding: 20px 0 0; }
+  .route button::before, .track { top: 31%; }
+  .route-stops::before {
+    inset: calc(31% - 1px) 10% auto;
+    height: 2px;
+    background: #637b70;
+  }
+  .route button::before, .route button.passed::before {
+    width: 8px;
+    height: 8px;
+    border-color: #92a59d;
+    background: var(--panel-color);
+  }
+  .route button.target { color: inherit; font-weight: inherit; }
+  .route button.target::before, .route button:hover::before {
+    border-color: #92a59d;
+    box-shadow: none;
+  }
+  .route button[data-upcoming] { color: var(--upcoming-stop); font-weight: 700; }
+  .route button[data-upcoming]::before {
+    border-color: var(--upcoming-stop);
+    box-shadow: 0 0 0 3px var(--panel-color);
+  }
+  .route-name { position: relative; }
+  .route-next {
+    display: block;
+    position: absolute;
+    inset: 50% calc(100% + 6px) auto auto;
+    transform: translateY(-50%);
+    padding: 1px 4px;
+    border: 1px solid #f5d58e66;
+    border-radius: 3px;
+    font-size: 9px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .route button[aria-current] { color: var(--current-stop); font-weight: 700; }
+  .track svg { color: var(--upcoming-stop); font-size: 14px; }
+  .arrived .track svg { color: var(--current-stop); }
+  .ride .route button:focus-visible { outline-offset: -3px; }
+  .ride :is(button, a):focus-visible { outline: 2px solid var(--current-stop); outline-offset: 2px; }
+
+  .ride nav {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    padding: 0 var(--panel-inset);
+    font-size: 13px;
+  }
+  .ride-identity, .control-label { display: block; }
+  .ride nav .ride-actions {
+    gap: 5px;
+    padding: 4px 7px;
+    border: 1px solid #0b100e;
+    border-radius: 7px;
+    background: #151c19;
+    box-shadow: inset 0 2px 4px #0009, 0 1px #ffffff26;
+  }
+  .ride nav .ride-actions > button {
+    --key-color: #e7eee7;
+    --key-top: #4d5752;
+    --key-bottom: #2b3430;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 74px;
+    height: 44px;
+    padding: 0 4px 3px;
+    border: 1px solid #69756e;
+    border-bottom: 3px solid #0a100d;
+    border-radius: 4px;
+    background: linear-gradient(var(--key-top), var(--key-bottom));
+    box-shadow: inset 0 1px #ffffff38, inset 0 -1px #0004;
+    color: var(--key-color);
+  }
+  .ride nav .ride-actions > button:not(:disabled):is(:hover, :active) {
+    background: linear-gradient(var(--key-top), var(--key-bottom));
+    filter: brightness(1.18);
+  }
+  .ride nav .ride-actions > button:active { translate: 0 1px; }
+  .ride nav .ride-actions > button:disabled { opacity: .58; }
+  .ride nav .ride-actions > button svg {
+    order: -1;
+    width: 16px;
+    height: 16px;
+    margin-block: 3px 2px;
+    flex: none;
+  }
+  .ride nav .ride-actions > button span.control-label {
+    font: 700 10px/1.1 ui-monospace, "SFMono-Regular", Consolas, monospace;
+    letter-spacing: .085em;
+    text-transform: uppercase;
+  }
+  .ride nav .ride-actions > .advance {
+    --key-color: #211d10;
+    --key-top: #ffdfa0;
+    --key-bottom: #d8a950;
+    width: 104px;
+    margin-left: 8px;
+    border-color: #d0aa62;
+    border-bottom-color: #71521f;
+  }
+  .arrived nav .ride-actions > .advance {
+    --key-color: #10241a;
+    --key-top: #b9edce;
+    --key-bottom: #79b794;
+    border-color: #a4d2af;
+    border-bottom-color: #39674f;
+  }
+  .ride nav .advance .advance-label { display: none; }
+  .ride nav .ride-links { gap: 4px; }
+  .ride-links { justify-self: end; }
+  .ride nav .ride-links a {
+    height: 30px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--muted-label);
+    font-weight: 550;
+  }
+  .ride nav .ride-links .play { width: 30px; }
+  .ride nav .ride-links a:hover { background: #ffffff18; color: #fff; }
+}
+@media (max-width: 450px) {
+  .ride nav { gap: 6px; font-size: 13px; }
+}
+.window-reflections { display: none; }
+.ride .advance:disabled { cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ride:not(.arrived) .window-reflections {
+    display: block;
+    left: 2.25%;
+    top: 18.6%;
+    width: 63.4%;
+    height: 45.3%;
+    border-radius: 2.65cqw;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .window-reflections > div { inset: 0; }
+  .billboard-reflection { display: none; }
+  .shibuya .billboard-reflection {
+    display: block;
+    opacity: calc(var(--street-reflection, 0) * .21);
+    background:
+      radial-gradient(ellipse 20% 78% at var(--billboard-light-x, 50%) 16%, #f48baa88, transparent 92%),
+      radial-gradient(ellipse 27% 63% at calc(var(--billboard-light-x, 50%) + 20%) 34%, #82d2f274, transparent 92%);
+  }
+  .night.shibuya .billboard-reflection { opacity: calc(var(--street-reflection, 0) * .38); }
+  .tunnel-reflection {
+    opacity: calc(var(--tunnel-reflection, 0) * .31);
+    background:
+      linear-gradient(104deg, transparent 12%, #ffe9bd39 25%, #ffe9bd12 29%, transparent 47%),
+      linear-gradient(174deg, transparent 5%, #ffe1ae56 11%, #ffedcd16 14%, transparent 26%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strap { transform: none; }
+}
+
+/* The transform origin follows Dexter's paws from the threshold to the cushion. */
+.cat-trip {
+  width: 20%; aspect-ratio: 3 / 2;
+  transform-origin: center bottom;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+  animation-play-state: paused;
+  pointer-events: none;
+}
+/* Clip at the right jamb. The platform continues behind the wall. */
+.cat-passage { inset: 0; clip-path: inset(0 3.28% 0 0); pointer-events: none; }
+.cat-trip::before {
+  content: ""; position: absolute; bottom: -2%; left: 18%; width: 57%; height: 7%;
+  background: radial-gradient(ellipse, #21161970, transparent 72%);
+  transition: opacity .12s ease;
+}
+.cat-trip[data-airborne]::before { opacity: .15; }
+/* A crouch, one arc and a planted landing, based on the travel clock in DexterTrip. */
+@keyframes threshold {
+  0% { left: 94%; bottom: 16%; transform: scale(.95); }
+  26.7% { left: 83%; bottom: 15%; transform: scale(.96); }
+  44.8% { left: 76%; bottom: 12%; transform: scale(.97); }
+  56.2% { left: 72%; bottom: 7%; transform: scale(.98); }
+  67.7%, 74.2% { left: 66%; bottom: 5.8%; transform: scale(.99); }
+  80.6% { left: 62.5%; bottom: 15.1%; transform: scale(.99); }
+  86% { left: 58.6%; bottom: 21%; transform: scale(1); }
+  90.4% { left: 55.5%; bottom: 20%; transform: scale(1); }
+  93.6%, 100% { left: 53.4%; bottom: 18.6%; transform: scale(1); }
+}
+
+@keyframes threshold-exit {
+  0%, 6.5% { left: 53.4%; bottom: 18.6%; transform: scale(1); }
+  12.4% { left: 55.8%; bottom: 22.4%; transform: scale(1); }
+  17.5% { left: 58.3%; bottom: 21.5%; transform: scale(1); }
+  22% { left: 62.1%; bottom: 13.4%; transform: scale(.99); }
+  25.8% { left: 65.4%; bottom: 5.8%; transform: scale(.99); }
+  32.3% { left: 67%; bottom: 5.8%; transform: scale(.99); }
+  43.5% { left: 72%; bottom: 7%; transform: scale(.98); }
+  55.2% { left: 76%; bottom: 12%; transform: scale(.97); }
+  73.3% { left: 83%; bottom: 15%; transform: scale(.96); }
+  100% { left: 94%; bottom: 16%; transform: scale(.95); }
+}
+
+.cat-bench {
+  left: 53.4%;
+  bottom: 18.6%;
+  width: 20%;
+  pointer-events: none;
+}
+.cat-bench .dexter-sprite { position: static; display: block; }
+.dexter-sprite {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.ride :is(.cat-bench, .cat-trip) { filter: brightness(var(--dexter-cabin-light, 1)); }

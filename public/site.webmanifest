@@ -1,7 +1,7 @@
 {
   "name": "Diego Renzo Sariol – Software & ML Engineer",
   "short_name": "Sariol.dev",
-  "description": "Portfolio website of Diego Renzo Sariol, showcasing software engineering and machine learning projects.",
+  "description": "Explore Diego Renzo Sariol’s skills, research and projects on an interactive train ride.",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -14,8 +14,8 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#202826",
+  "background_color": "#202826",
   "display": "standalone",
   "start_url": "/",
   "scope": "/"
