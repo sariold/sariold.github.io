@@ -5,8 +5,8 @@ import railSound from "./assets/audio/rail-hum.wav";
 import chimeSound from "./assets/audio/door-chime.wav";
 import doorSound from "./assets/audio/sliding-door.wav";
 
-// Match the mono effects against the stereo theme after playback gain.
-const levels = { music: .05, rail: .18, chime: .14, door: .25 };
+// With these recordings, rail sits about 5 LU below the theme and cues 1–3 LU below.
+const levels = { music: .038, rail: .05, chime: .04, door: .055 };
 
 export type RideAudio = {
   frame: (railLevel: number, cue?: "chime" | "door", rate?: number) => void;
