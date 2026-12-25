@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const dexavyrRevision = "7ee82a3acd1ebd2bd94998018cbf3098d74e0f1e";
-const runtimePin = "203bbd62bbe387b2682e8d6bab42d704fd474803f962bacb21821a8ee421840d";
+const dexavyrRevision = "32d1fb6619385686724b2f6daeb577c19b6c3216";
+const runtimePin = "34b42115145f2e2fe9d25df8d9b56953c95d26625ceb69cc4dcca6ab96441c5b";
 const dexboardRevision = "79b60f07320bb0e2545e2db92bbcb681721fcb89";
 const launcherPin = "e7916dc33203c3d4aa6b25ca4157150efd86cfe312a60a0763834b54258b31ed";
 const usage = "Usage: node scripts/bootstrap-tools.mjs [<dexavyr-git-dir> <dexboard-git-dir>] [--dry-run]";
