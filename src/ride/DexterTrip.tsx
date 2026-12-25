@@ -52,11 +52,10 @@ type TripProps = {
   from: CatPosture;
   to: CatPosture;
   paused: boolean;
-  hurry: boolean;
   onCrossing: (crossing: boolean) => void;
 };
 
-export default function DexterTrip({ from, to, paused, hurry, onCrossing }: TripProps) {
+export default function DexterTrip({ from, to, paused, onCrossing }: TripProps) {
   const boarding = from === "away" && to === "sitting";
   const leaving = from !== "away" && to === "away";
   const wake = from === "sitting" ? 0 : wakeTime;
@@ -85,13 +84,13 @@ export default function DexterTrip({ from, to, paused, hurry, onCrossing }: Trip
     function tick(now: number) {
       const delta = Math.min(64, Math.max(0, now - last));
       last = now;
-      clock.current = Math.min(length, clock.current + delta * (hurry ? 3 : 1));
+      clock.current = Math.min(length, clock.current + delta);
       setElapsed(clock.current);
       if (clock.current < length) frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [length, paused, hurry]);
+  }, [length, paused]);
 
   if (elapsed >= length) {
     return to === "away" ? null : <Dexter paused={paused} sitting={to === "sitting"} sleeping={to === "sleeping"} />;

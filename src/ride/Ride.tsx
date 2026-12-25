@@ -5,10 +5,11 @@ import cabin from "./assets/train/cabin.png";
 import left from "./assets/train/door-left.png";
 import right from "./assets/train/door-right.png";
 import lcd from "./assets/train/lcd-blank.png";
+import VillageFish, { paintFish } from "./VillageFish";
 import ThemeMusic, { type RideAudio } from "./ThemeMusic";
 import DexterTrip, { type CatPosture } from "./DexterTrip";
 import dexterAtlas from "./assets/train/Dexter-poses.png";
-import { layersFor, Platform, resume, stops, type PlatformPhase } from "./Stations";
+import { fishingVillage, layersFor, Platform, resume, stops, type PlatformPhase } from "./Stations";
 import nightEntrance from "./assets/tunnels/night-entrance.png";
 import nightExit from "./assets/tunnels/night-exit.png";
 import entrance from "./assets/tunnels/day-entrance.png";
@@ -75,15 +76,6 @@ const doorCloseStart = -departureDuration - 1;
 const departureChimeStart = doorCloseStart - 0.87;
 // The scenery is not tileable. Wider layers travel farther during the same pass.
 const layerWidths = [116, 148, 195];
-// Give the door immediate feedback on phones, then leave time to see the street.
-function mobileSpeed(time: number, shibuya: boolean) {
-  if (time < doorCloseStart) return 5;
-  if (time < -departureDuration) return 1.9;
-  if (shibuya && time >= shibuyaCarEnter && time < approachTunnel) return 1;
-  if (time < 0) return 3.6;
-  if (time < approachTunnel) return 2.4;
-  return time < stop ? 2.6 : 1.6;
-}
 const approachTunnel = 4.6;
 const tunnelDuration = 4.8;
 
@@ -146,6 +138,8 @@ function paint(root: HTMLElement, elapsed: number, journey: Journey) {
   layerWidths.forEach((width, i) => {
     shift(".layer-" + i, -100 * pan * (width - 100) / width);
   });
+  const fish = root.querySelector<SVGSVGElement>(".village-fish");
+  if (fish) paintFish(fish, elapsed);
   if (root.classList.contains("airport-pass")) {
     const taxi = clamp(seconds / 3.2);
     const bridge = ease(clamp((seconds - 3.45) / 0.8));
@@ -255,7 +249,7 @@ export default function Ride() {
   const [walkSignal, setWalkSignal] = useState(false);
   const [restart, setRestart] = useState(false);
   const [welcomeRun, setWelcomeRun] = useState(0);
-  const [scenery, setScenery] = useState(0);
+  const [landscape, setLandscape] = useState<typeof stops[number] | typeof fishingVillage>(stops[0]);
   const [shibuyaCar, setShibuyaCar] = useState<ShibuyaCarColor | null>(null);
   const [arrived, setArrived] = useState(motion.matches);
   const [manualPlay, setManualPlay] = useState(false);
@@ -290,7 +284,6 @@ export default function Ride() {
       if (stopInfo.name === "GitHub") catTo = "away";
     }
   }
-  const landscape = stops[scenery];
   const layers = layersFor(landscape, night);
 
   useLayoutEffect(() => {
@@ -323,36 +316,31 @@ export default function Ride() {
       if (!cancelled) setReady(true);
     });
     return () => { cancelled = true; };
-  }, [index, night, previous, scenery, paintFrame]);
+  }, [index, night, previous, landscape, paintFrame]);
 
-  // Warm the next stop while reading the ticket, before a mobile departure.
+  // Warm the next stop while reading the ticket, before departure.
   useEffect(() => {
-    const next = stops[index + 1];
-    if (!ready || !compact || !next || !arrived) return;
-    for (const src of [night ? next.nightArt : next.art, ...layersFor(next, night)]) {
+    if (!ready || !arrived) return;
+    const next = stops[(index + 1) % stops.length];
+    const view = index === stops.length - 1 ? fishingVillage : next;
+    for (const src of [night ? next.nightArt : next.art, ...layersFor(view, night)]) {
       const img = new Image();
       img.fetchPriority = "low";
       img.src = src;
     }
-  }, [ready, compact, night, index, arrived]);
+  }, [ready, night, index, arrived]);
 
   useEffect(() => {
-    // Existing platform and doors can leave immediately. Wait under the
-    // opaque tunnel if the next landscape is still decoding over Wi-Fi.
-    const tunnelCover = -departureDuration / 2;
-    if (paused || arrived || (!ready && (!compact || previous === null || time.current >= tunnelCover))) return;
+    if (paused || arrived || !ready) return;
     function playbackRate(at: number) {
-      if (journey.current.express && at >= doorCloseStart) return expressSpeed(at);
-      if (!compact || (previous === null && at < approachTunnel)) return 1;
-      return mobileSpeed(at, landscape.scene === "shibuya");
+      return journey.current.express && at >= doorCloseStart ? expressSpeed(at) : 1;
     }
     let lastFrame = performance.now();
     let frame: number;
     function tick(now: number) {
       const before = time.current;
       const speed = playbackRate(before);
-      const nextTime = before + speed * Math.max(0, Math.min(64, now - lastFrame)) / 1000;
-      const elapsed = ready ? nextTime : Math.min(nextTime, tunnelCover);
+      const elapsed = before + speed * Math.max(0, Math.min(64, now - lastFrame)) / 1000;
       time.current = elapsed;
       lastFrame = now;
       paintFrame(root.current!);
@@ -368,17 +356,17 @@ export default function Ride() {
         setFlightFrame(Math.floor((time.current - brake) / 0.17));
       }
       if (time.current >= end) setArrived(true);
-      else if (ready || elapsed < tunnelCover) frame = requestAnimationFrame(tick);
+      else frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [ready, paused, arrived, stopInfo, paintFrame, previous, compact, landscape]);
+  }, [ready, paused, arrived, stopInfo, paintFrame, previous]);
 
-  const selectScenery = useCallback((segment: number) => {
-    setScenery(segment);
+  const selectScenery = useCallback((view: typeof landscape) => {
+    setLandscape(view);
     setWalkSignal(false);
     // Choose once per nighttime pass. Repaints and lighting toggles reuse the same result.
-    const eligible = night && !motion.matches && stops[segment].scene === "shibuya";
+    const eligible = night && !motion.matches && view.scene === "shibuya";
     setShibuyaCar(eligible
       ? shibuyaCarColors[Math.floor(Math.random() * shibuyaCarColors.length)] : null);
   }, [night]);
@@ -414,11 +402,11 @@ export default function Ride() {
       time.current = arrived ? departureChimeStart : 0;
       lcdStart = time.current;
       setPrevious(arrived ? index : null);
-      selectScenery(0);
+      selectScenery(index === stops.length - 1 ? fishingVillage : stops[0]);
     } else if (!arrived) {
       // Change visible scenery only before the train starts moving.
       startProgress = current.progress;
-      if (time.current <= -departureDuration && segment !== scenery) selectScenery(segment);
+      if (time.current <= -departureDuration && stops[segment] !== landscape) selectScenery(stops[segment]);
       if (time.current > -departureDuration) {
         reroute = { elapsed: time.current, pan: current.pan, portalDirection: current.portalDirection, lcdOffset: current.lcdOffset };
       }
@@ -427,7 +415,7 @@ export default function Ride() {
       time.current = departureChimeStart;
       lcdStart = time.current;
       setPrevious(index);
-      selectScenery(segment);
+      selectScenery(stops[segment]);
     }
     // Returning through Welcome changes the route, not who is on board.
     setCatTrip({ from: catTo, backwards: target + 1 < from });
@@ -437,7 +425,7 @@ export default function Ride() {
     setFlightFrame(-1);
     setPaused(false);
     setArrived(motion.matches && !play);
-  }, [arrived, catTo, index, manualPlay, previous, scenery, selectScenery]);
+  }, [arrived, catTo, index, manualPlay, previous, landscape, selectScenery]);
 
   // A new selection replaces the queued destination. Depart after the stop and Dexter's handoff.
   useEffect(() => {
@@ -508,6 +496,7 @@ export default function Ride() {
               <ShibuyaPedestrians paused={!ready || paused} arrived={arrived} walkSignal={walkSignal && !arrived}
                 vehiclePass={shibuyaCar !== null} />
             </>}
+            {i === 1 && landscape === fishingVillage && <VillageFish />}
             {i === 1 && animateTaxiway && <AirportTaxiway art={src} night={night} />}
           </div>
         ))}
@@ -550,7 +539,7 @@ export default function Ride() {
             <div className="sandwich" />
           </div>
           <DexterTrip key={catTo} from={catFrom} to={catTo}
-            hurry={compact && pending !== null} onCrossing={trackCrossing} paused={!ready || (paused && !arrived)} />
+            onCrossing={trackCrossing} paused={!ready || (paused && !arrived)} />
         </div>
       </div>
       {compact && <MobileDetails key={stopInfo.name} stop={stopInfo} index={index} arrived={arrived} />}

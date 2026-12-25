@@ -24,11 +24,12 @@ export type Stop = typeof stops[number];
 export type PlatformPhase = "hidden" | "approach" | "stopped";
 
 const scenery = import.meta.glob<string>(
-  "./assets/parallax/{airport,tokyo-neighborhood,temple,shibuya}/*.{png,webp}",
+  "./assets/parallax/{airport,tokyo-neighborhood,temple,shibuya,fishing-village}/*.{png,webp}",
   { eager: true, import: "default" }
 );
-export function layersFor(stop: Stop, night: boolean) {
-  const prefix = "./assets/parallax/" + stop.scene + "/" + (night ? "night-" : "day-");
+export const fishingVillage = { scene: "fishing-village" } as const;
+export function layersFor(landscape: Stop | typeof fishingVillage, night: boolean) {
+  const prefix = "./assets/parallax/" + landscape.scene + "/" + (night ? "night-" : "day-");
   return Object.keys(scenery).filter(path => path.startsWith(prefix)).sort().map(path => scenery[path]);
 }
 
