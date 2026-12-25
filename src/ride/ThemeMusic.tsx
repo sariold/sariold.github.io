@@ -5,6 +5,9 @@ import railSound from "./assets/audio/rail-hum.wav";
 import chimeSound from "./assets/audio/door-chime.wav";
 import doorSound from "./assets/audio/sliding-door.wav";
 
+// Match the mono effects against the stereo theme after playback gain.
+const levels = { music: .05, rail: .18, chime: .14, door: .25 };
+
 export type RideAudio = {
   frame: (railLevel: number, cue?: "chime" | "door", rate?: number) => void;
   silenceEffects: () => void;
@@ -16,9 +19,28 @@ export default function ThemeMusic({ active, ref }: { active: boolean; ref: Ref<
   const chime = useRef<HTMLAudioElement>(null);
   const door = useRef<HTMLAudioElement>(null);
   const railRequested = useRef(false);
+  const mixer = useRef<{ context: AudioContext; rail: GainNode } | null>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const action = !playing ? "Play audio" : muted ? "Unmute audio" : "Mute audio";
+
+  useLayoutEffect(() => {
+    const player = audio.current!;
+    player.volume = levels.music;
+    rail.current!.volume = 0;
+    chime.current!.volume = levels.chime;
+    door.current!.volume = levels.door;
+    // Some mobile browsers leave media volume at 1. Wait for a tap before
+    // connecting those elements to Web Audio, avoiding a full-volume start.
+    if (player.volume === 1) {
+      player.autoplay = false;
+      player.pause();
+    }
+    return () => {
+      void mixer.current?.context.close();
+      mixer.current = null;
+    };
+  }, []);
 
   const silenceEffects = useCallback(() => {
     railRequested.current = false;
@@ -36,7 +58,9 @@ export default function ThemeMusic({ active, ref }: { active: boolean; ref: Ref<
     frame(railLevel, cue, rate = 1) {
       if (!active || audio.current!.paused || audio.current!.muted) return;
       const rolling = rail.current!;
-      rolling.volume = 0.18 * railLevel;
+      const level = levels.rail * railLevel;
+      if (mixer.current) mixer.current.rail.gain.value = level;
+      else rolling.volume = level;
       if (railLevel === 0) {
         if (railRequested.current) rolling.pause();
         railRequested.current = false;
@@ -50,7 +74,6 @@ export default function ThemeMusic({ active, ref }: { active: boolean; ref: Ref<
         other.pause();
         effect.currentTime = 0;
         effect.playbackRate = rate;
-        effect.volume = cue === "chime" ? 0.12 : 0.29;
         void effect.play().catch(() => {});
       }
     },
@@ -60,6 +83,20 @@ export default function ThemeMusic({ active, ref }: { active: boolean; ref: Ref<
   function toggle() {
     const player = audio.current!;
     silenceEffects();
+    if (player.volume === 1 && !mixer.current) {
+      const context = new AudioContext();
+      function channel(element: HTMLAudioElement, level: number) {
+        const gain = context.createGain();
+        gain.gain.value = level;
+        context.createMediaElementSource(element).connect(gain).connect(context.destination);
+        return gain;
+      }
+      channel(player, levels.music);
+      channel(chime.current!, levels.chime);
+      channel(door.current!, levels.door);
+      mixer.current = { context, rail: channel(rail.current!, 0) };
+    }
+    void mixer.current?.context.resume();
     if (player.paused) {
       player.muted = false;
       void player.play().catch(() => setPlaying(false));
@@ -71,7 +108,6 @@ export default function ThemeMusic({ active, ref }: { active: boolean; ref: Ref<
   return (
     <>
       <audio ref={audio} src={theme} autoPlay loop
-        onLoadedMetadata={event => { event.currentTarget.volume = 0.10; }}
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onVolumeChange={event => setMuted(event.currentTarget.muted)} />
       <audio ref={rail} src={railSound} preload="auto" loop />

@@ -2,6 +2,14 @@
 .ride:not(.tokyo-day) .strip { top: 4%; height: 72%; }
 .ride:not(.tokyo-day) .strip img { object-fit: fill; }
 .ride.shibuya .strip { top: -10%; height: 93%; }
+.village-fish {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  visibility: hidden; pointer-events: none;
+}
+.night .village-fish { filter: brightness(.82) saturate(.85); }
+@media (prefers-reduced-motion: reduce) {
+  .village-fish { display: none; }
+}
 .shibuya-pedestrians, .shibuya-clean-street { display: none; }
 .donkey-mart-sign {
   /* Register the renamed fascia to the original 1536 × 1024 scenery. */
