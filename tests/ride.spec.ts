@@ -48,6 +48,10 @@ test("the train moves, pauses and resumes", async ({ page }) => {
 });
 
 test("GitHub returns through Fishing Village at normal speed", async ({ page }) => {
+  test.setTimeout(90_000);
+  const start = new Date("2026-06-01T12:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".scene")).toHaveAttribute("data-scene", "airport");
@@ -56,24 +60,25 @@ test("GitHub returns through Fishing Village at normal speed", async ({ page }) 
   await page.getByRole("button", { name: "Restart" }).click();
   const village = page.locator('[data-scene="fishing-village"]');
   await expect(village).toBeVisible();
-  // Measure relative to the actual door and scenery transforms, independent of the crop.
-  const middle = village.locator(".layer-1");
+  // Wait for decoding before starting the ride clock. Slow CI runners can
+  // otherwise spend most of the test waiting for the next painted frame.
+  const decode = () => village.locator("img").evaluateAll(images =>
+    Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  await decode();
+  const offset = (selector: string) => village.locator(selector).evaluate(el =>
+    new DOMMatrix(getComputedStyle(el).transform).m41);
+  await page.clock.runFor(700);
+  expect(await offset(".doors .left")).toBeLessThan(0);
+  await page.clock.runFor(1300);
+  expect(await offset(".doors .left")).toBe(0);
+  // The pan starts 3.67 seconds after Restart, halfway through the tunnel.
+  await page.clock.runFor(1500);
+  expect(await offset(".layer-1")).toBe(0);
+  await page.clock.runFor(400);
+  expect(await offset(".layer-1")).toBeLessThan(0);
+  await page.clock.runFor(3800);
   const fish = village.locator(".village-fish");
-  const timing = await village.evaluate(scene => new Promise<number>(resolve => {
-    const door = scene.querySelector(".doors .left")!;
-    const layer = scene.querySelector(".layer-1")!;
-    let closed = 0;
-    function sample(now: number) {
-      if (!closed && new DOMMatrix(getComputedStyle(door).transform).m41 === 0) closed = now;
-      if (closed && new DOMMatrix(getComputedStyle(layer).transform).m41 < -1) resolve(now - closed);
-      else requestAnimationFrame(sample);
-    }
-    requestAnimationFrame(sample);
-  }));
-  // At desktop speed the middle layer starts moving halfway through the 3.6 s tunnel.
-  expect(timing).toBeGreaterThan(1700);
-  await expect(middle).toBeVisible();
-  await expect(fish).toBeVisible({ timeout: 10000 });
+  await expect(fish).toBeVisible();
   await page.getByRole("button", { name: "Pause ride" }).click();
   const koi = fish.locator(".koi");
   const paused = await koi.getAttribute("transform");
@@ -87,8 +92,11 @@ test("GitHub returns through Fishing Village at normal speed", async ({ page }) 
       images.every(img => img instanceof HTMLImageElement && img.src.includes(prefix) && img.naturalWidth > 0),
       "/" + theme + "-")).toBe(true);
   }
+  await decode();
+  await page.clock.runFor(500);
   expect(await koi.getAttribute("transform")).toBe(paused);
   await page.getByRole("button", { name: "Resume ride" }).click();
+  await page.clock.runFor(2200);
   await expect(fish).toBeHidden();
   await page.getByRole("button", { name: "Skip to arrival" }).click();
   await expect(page.locator('.route [aria-current="location"]')).toHaveText(/Airport/);
