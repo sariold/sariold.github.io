@@ -47,7 +47,7 @@ test("the train moves, pauses and resumes", async ({ page }) => {
   await expect.poll(position).toBeLessThan(paused - 2);
 });
 
-test("GitHub returns through Fishing Village at normal speed", async ({ page }) => {
+test("GitHub returns through Fishing Village at normal speed", async ({ page, isMobile }) => {
   test.setTimeout(90_000);
   const start = new Date("2026-06-01T12:00:00Z");
   await page.clock.install({ time: start });
@@ -60,6 +60,13 @@ test("GitHub returns through Fishing Village at normal speed", async ({ page }) 
   await page.getByRole("button", { name: "Restart" }).click();
   const village = page.locator('[data-scene="fishing-village"]');
   await expect(village).toBeVisible();
+  const target = page.locator(".route button.target");
+  const marker = () => page.locator(".track span").evaluate(el =>
+    el.getBoundingClientRect().left - el.parentElement!.getBoundingClientRect().left);
+  expect(await marker()).toBeCloseTo(0, 1);
+  await expect(target).toHaveText("Welcome");
+  await expect(page.locator(".route [data-upcoming]")).toHaveText("Welcome");
+  if (isMobile) await expect(page.locator(".ride-ticket strong")).toHaveText("Welcome");
   // Wait for decoding before starting the ride clock. Slow CI runners can
   // otherwise spend most of the test waiting for the next painted frame.
   const decode = () => village.locator("img").evaluateAll(images =>
@@ -76,9 +83,11 @@ test("GitHub returns through Fishing Village at normal speed", async ({ page }) 
   expect(await offset(".layer-1")).toBe(0);
   await page.clock.runFor(400);
   expect(await offset(".layer-1")).toBeLessThan(0);
+  expect(await marker()).toBeCloseTo(0, 1);
   await page.clock.runFor(3800);
   const fish = village.locator(".village-fish");
   await expect(fish).toBeVisible();
+  expect(await marker()).toBeCloseTo(0, 1);
   await page.getByRole("button", { name: "Pause ride" }).click();
   const koi = fish.locator(".koi");
   const paused = await koi.getAttribute("transform");
@@ -96,8 +105,31 @@ test("GitHub returns through Fishing Village at normal speed", async ({ page }) 
   await page.clock.runFor(500);
   expect(await koi.getAttribute("transform")).toBe(paused);
   await page.getByRole("button", { name: "Resume ride" }).click();
-  await page.clock.runFor(2200);
+  await page.clock.runFor(1650);
+  await expect(fish).toBeVisible();
+  expect(await marker()).toBeCloseTo(0, 1);
+  await expect(fish.locator(".jump")).toHaveAttribute("transform", "translate(180 0)");
+  expect(await koi.getAttribute("transform")).not.toBe(paused);
+  await expect(target).toHaveText("Welcome");
+  await page.clock.runFor(1700);
   await expect(fish).toBeHidden();
+  await expect(target).toHaveText("Welcome");
+  await page.clock.runFor(1650);
+  const airport = page.locator('[data-scene="airport"]');
+  await expect(airport).toBeVisible();
+  expect(await marker()).toBeCloseTo(0, 1);
+  await expect(target).toHaveText("Airport");
+  if (isMobile) await expect(page.locator(".ride-ticket strong")).toHaveText("Airport");
+  await airport.locator("img").evaluateAll(images =>
+    Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  await page.clock.runFor(2500);
+  const jet = airport.locator(".airport-taxiway-jet");
+  expect(await marker()).toBeGreaterThan(0);
+  await expect(jet).toBeVisible();
+  const transform = () => jet.evaluate(el => getComputedStyle(el).transform);
+  const taxi = await transform();
+  await page.clock.runFor(1200);
+  expect(await transform()).not.toBe(taxi);
   await page.getByRole("button", { name: "Skip to arrival" }).click();
   await expect(page.locator('.route [aria-current="location"]')).toHaveText(/Airport/);
 });

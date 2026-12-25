@@ -78,6 +78,7 @@ const departureChimeStart = doorCloseStart - 0.87;
 const layerWidths = [116, 148, 195];
 const approachTunnel = 4.6;
 const tunnelDuration = 4.8;
+const tunnelMidpoint = approachTunnel + tunnelDuration / 2;
 
 // Compress the long cruise more than the braking and door animations.
 function expressSpeed(time: number) {
@@ -89,6 +90,7 @@ function expressSpeed(time: number) {
 type Journey = {
   express: boolean;
   restart?: boolean;
+  cruiseOffset?: number;
   from: number;
   to: number;
   startProgress: number;
@@ -97,12 +99,13 @@ type Journey = {
   reroute?: { elapsed: number; pan: number; portalDirection: number; lcdOffset: number };
 };
 
-function paint(root: HTMLElement, elapsed: number, journey: Journey) {
+function paint(root: HTMLElement, elapsed: number, journey: Journey, viaVillage: boolean) {
   const ticker = root.querySelector<HTMLElement>(".lcd-roll")!;
   const arrivalCaption = ticker.lastElementChild as HTMLElement;
   const { reroute } = journey;
   const tickerStart = reroute?.elapsed ?? journey.lcdStart;
-  const tickerProgress = clamp((elapsed - tickerStart) / (end - tickerStart));
+  const tickerEnd = viaVillage ? tunnelMidpoint : end;
+  const tickerProgress = clamp((elapsed - tickerStart) / (tickerEnd - tickerStart));
   const initialOffset = reroute?.lcdOffset ?? 0;
   const lcdOffset = initialOffset + (arrivalCaption.offsetLeft - initialOffset) * tickerProgress;
   ticker.style.transform = `translateX(${-lcdOffset}px)`;
@@ -126,7 +129,7 @@ function paint(root: HTMLElement, elapsed: number, journey: Journey) {
   const sceneryDistance = distance + departureTime * exitProgress;
   const progress = sceneryDistance / (travel + departureTime);
   const start = Math.max(-departureTime / 2, reroute?.elapsed ?? -departureTime);
-  const finish = approachTunnel + tunnelDuration / 2;
+  const finish = tunnelMidpoint;
   // Run through the same unmirrored artwork from the opposite edge on the return.
   const origin = reroute && reroute.elapsed > -departureTime / 2
     ? reroute.pan : direction === 1 ? 0 : 1;
@@ -199,7 +202,7 @@ function paint(root: HTMLElement, elapsed: number, journey: Journey) {
   }
   const pulse = Math.sin(Math.PI * clamp((seconds - stop) / 0.46)) ** 2;
   shift(".cabin", -0.42 * direction * pulse, 0.32 * pulse);
-  paintStraps(root, seconds, seconds + departureTime * exitProgress, direction);
+  paintStraps(root, seconds, seconds + departureTime * exitProgress + (journey.cruiseOffset ?? 0), direction);
   const opening = ease(clamp(-elapsed - departureDuration)) + ease(clamp(seconds - doorStart));
   shift(".left", -101 * opening);
   shift(".right", 101 * opening);
@@ -212,11 +215,8 @@ function paint(root: HTMLElement, elapsed: number, journey: Journey) {
   let position = journey.from + fraction * (journey.to - journey.from);
   if (journey.restart) {
     position = leaving ? journey.from * (1 - ease(exitProgress)) : distance / travel;
-    if (wrap && leaving) {
-      // The route extends half a stop past each terminal. Wrap outside the labels.
-      const step = ease(exitProgress);
-      position = step < 0.5 ? stops.length + step : step - 1;
-    }
+    // GitHub restarts at Welcome and stays there through Fishing Village.
+    if (viaVillage || (wrap && leaving)) position = 0;
   }
   root.style.setProperty("--position", position * 100 / stops.length + "%");
   // Enable platform controls only after the tunnel has cleared the center of the window.
@@ -273,6 +273,8 @@ export default function Ride() {
   const [pending, setPending] = useState<{ destination: number; express: boolean } | null>(null);
   const [flightFrame, setFlightFrame] = useState(-1);
   const stopInfo = stops[index];
+  const viaVillage = restart && landscape === fishingVillage && !arrived;
+  const routeTarget = viaVillage ? 0 : index + 1;
   // Skipped platforms never board or discharge Dexter. An onboard cat can still change pose.
   let catTo = catFrom;
   if (arrived) {
@@ -300,11 +302,11 @@ export default function Ride() {
   }, []);
 
   const paintFrame = useCallback((scene: HTMLElement) => {
-    const next = paint(scene, time.current, journey.current);
+    const next = paint(scene, time.current, journey.current, viaVillage);
     if (next.platformPhase !== marker.current.platformPhase) setPlatformPhase(next.platformPhase);
     if (next.walkSignal !== marker.current.walkSignal) setWalkSignal(next.walkSignal);
     marker.current = next;
-  }, []);
+  }, [viaVillage]);
 
   useLayoutEffect(() => {
     const scene = root.current!;
@@ -322,8 +324,8 @@ export default function Ride() {
   useEffect(() => {
     if (!ready || !arrived) return;
     const next = stops[(index + 1) % stops.length];
-    const view = index === stops.length - 1 ? fishingVillage : next;
-    for (const src of [night ? next.nightArt : next.art, ...layersFor(view, night)]) {
+    const views = index === stops.length - 1 ? [fishingVillage, next] : [next];
+    for (const src of [night ? next.nightArt : next.art, ...views.flatMap(view => layersFor(view, night))]) {
       const img = new Image();
       img.fetchPriority = "low";
       img.src = src;
@@ -341,6 +343,16 @@ export default function Ride() {
       const before = time.current;
       const speed = playbackRate(before);
       const elapsed = before + speed * Math.max(0, Math.min(64, now - lastFrame)) / 1000;
+      if (viaVillage && elapsed >= tunnelMidpoint) {
+        // Both tunnel passes cover the windows at 50%. Join them here so the
+        // airport gets a full taxiway pass without replaying the chime or doors.
+        const offset = tunnelMidpoint + departureDuration / 2;
+        time.current = elapsed - offset;
+        journey.current.cruiseOffset = offset;
+        journey.current.lcdStart = -departureDuration / 2;
+        setLandscape(stops[0]);
+        return;
+      }
       time.current = elapsed;
       lastFrame = now;
       paintFrame(root.current!);
@@ -360,7 +372,7 @@ export default function Ride() {
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [ready, paused, arrived, stopInfo, paintFrame, previous]);
+  }, [ready, paused, arrived, stopInfo, paintFrame, previous, viaVillage]);
 
   const selectScenery = useCallback((view: typeof landscape) => {
     setLandscape(view);
@@ -442,7 +454,7 @@ export default function Ride() {
   const advanceLabel = pending ? "Departing soon" : !arrived ? "Skip to arrival" : last ? "Restart" : "Next stop";
   const advanceLegend = pending ? "Stand by" : !arrived ? "Skip ahead" : last ? "Restart" : "Depart";
   const routeNames = ["Welcome", ...stops.map(stop => stop.name)];
-  const nextPosition = arrived ? (index + 2) % routeNames.length : index + 1;
+  const nextPosition = arrived ? (index + 2) % routeNames.length : routeTarget;
   const airportWelcomeRun = restart || previous === null ? welcomeRun : undefined;
   const animateTaxiway = landscape.scene === "airport" && airportWelcomeRun !== undefined;
   return (
@@ -456,13 +468,13 @@ export default function Ride() {
           <FaTrain />
           <span>
             <small>{arrived ? "At station" : "Next stop"}</small>
-            <strong>{stopInfo.name}</strong>
+            <strong>{routeNames[routeTarget]}</strong>
           </span>
         </div>
         <div className="route" role="group" aria-label="Route map">
           <div className="route-stops">
             <span className="track" aria-hidden="true">
-              <span style={{ left: arrived ? (index + 1) * 100 / stops.length + "%" : "clamp(0%, var(--position), 100%)" }}>
+              <span style={{ left: arrived ? (index + 1) * 100 / stops.length + "%" : "var(--position)" }}>
                 <FaTrain />
               </span>
             </span>
@@ -470,7 +482,7 @@ export default function Ride() {
               <button key={name} onClick={() => visit(position - 1)}
                 aria-current={arrived && position === index + 1 ? "location" : undefined}
                 aria-description={arrived && position === nextPosition ? "Next stop" : undefined}
-                className={position <= index ? "passed" : position === index + 1 ? "target" : undefined}
+                className={position < routeTarget ? "passed" : position === routeTarget ? "target" : undefined}
                 data-upcoming={position === nextPosition || undefined}
                 title={position === 0 ? "Replay the welcome ride" : "Go to " + name}>
                 <span className="route-name">
@@ -480,7 +492,7 @@ export default function Ride() {
               </button>
             ))}
           </div>
-          <span className="sr" aria-live="polite">{arrived ? "Arrived at " : "Next stop "}{stopInfo.name}</span>
+          <span className="sr" aria-live="polite">{arrived ? "Arrived at " : "Next stop "}{routeNames[routeTarget]}</span>
         </div>
       </div>
       <div className="scene" data-scene={landscape.scene}>
@@ -522,14 +534,14 @@ export default function Ride() {
           </div>
           <div className="lcd">
             <img src={lcd} alt="" />
-            <span>{stopInfo.name.toUpperCase()}</span>
+            <span>{routeNames[routeTarget].toUpperCase()}</span>
             <div className="lcd-display" aria-hidden="true">
               <div className="lcd-roll">
-                <span>{(previous === null ? "Welcome" : stops[previous].name).toUpperCase()}</span>
+                <span>{(previous === null || (restart && !viaVillage) ? "Welcome" : stops[previous].name).toUpperCase()}</span>
                 {Array.from({ length: lcdNextStopPanels }, (_, panel) => (
-                  <span className="lcd-next" key={panel}>NEXT STOP:{" "}<b>{stopInfo.name.toUpperCase()}</b></span>
+                  <span className="lcd-next" key={panel}>NEXT STOP:{" "}<b>{routeNames[routeTarget].toUpperCase()}</b></span>
                 ))}
-                <span>{stopInfo.name.toUpperCase()}</span>
+                <span>{routeNames[routeTarget].toUpperCase()}</span>
               </div>
             </div>
           </div>
@@ -542,7 +554,7 @@ export default function Ride() {
             onCrossing={trackCrossing} paused={!ready || (paused && !arrived)} />
         </div>
       </div>
-      {compact && <MobileDetails key={stopInfo.name} stop={stopInfo} index={index} arrived={arrived} />}
+      {compact && <MobileDetails key={routeTarget} stop={stopInfo} index={index} arrived={arrived} viaVillage={viaVillage} />}
       <nav aria-label="Ride controls">
         <div className="ride-identity">
           <strong>Diego Renzo Sariol</strong>
