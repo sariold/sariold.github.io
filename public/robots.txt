@@ -1,3 +1,4 @@
+# Keep the ride assets and public research papers crawlable.
 User-agent: *
 Allow: /
 
