@@ -44,7 +44,7 @@ function Display({ name, frame }: { name: Stop["name"]; frame?: number }) {
     case "GitHub":
       return <section className="station-board projects">
         <small>PROJECTS</small>
-        <h1><FiGithub /> sariold</h1>
+        <h2><FiGithub /> sariold</h2>
         <footer>
           <a href="https://github.com/sariold" target="_blank" rel="noopener">View GitHub <FiArrowUpRight /></a>
         </footer>

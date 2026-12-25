@@ -269,7 +269,7 @@
   color: #233f37;
 }
 .station-board small { font: bold 1.12cqw system-ui; letter-spacing: .22em; color: #995523; }
-.station-board h1 { display: flex; align-items: center; gap: .4em; font: bold 3.8cqw/1 Georgia,serif; margin: 0; }
+.station-board h2 { display: flex; align-items: center; gap: .4em; font: bold 3.8cqw/1 Georgia,serif; margin: 0; }
 .station-board footer { display: flex; gap: 1cqw; }
 .station-board a {
   display: inline-flex; align-items: center; gap: .5em; padding: .5em 1em;

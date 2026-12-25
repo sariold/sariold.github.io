@@ -463,6 +463,7 @@ export default function Ride() {
       animateTaxiway && "airport-pass", arrived && "arrived", night && "night",
       !night && landscape.scene === "tokyo-neighborhood" && "tokyo-day"].filter(Boolean).join(" ")}>
       <link rel="preload" as="image" href={dexterAtlas} />
+      <h1 className="sr">Diego Renzo Sariol – Software &amp; Machine Learning Engineer</h1>
       <div className="route-strip" role="navigation" aria-label="Train route">
         <div className="route-status" aria-hidden="true">
           <FaTrain />

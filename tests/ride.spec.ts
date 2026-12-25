@@ -3,6 +3,9 @@ import { test, expect } from "@playwright/test";
 test("old bookmarks open the ride, with accessible stops and five working papers", async ({ page, request, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#portfolio");
+  const initialPapers = await page.evaluate(html =>
+    Array.from(new DOMParser().parseFromString(html, "text/html").querySelectorAll('main a[href$=".pdf"]'),
+      link => link.getAttribute("href")), await (await request.get("/")).text());
   const route = page.getByRole("group", { name: "Route map" });
   await expect(route.locator('[aria-current="location"]')).toHaveText(/Airport/);
   await page.getByRole("button", { name: /Switch to (day|night)/ }).click();
@@ -18,6 +21,7 @@ test("old bookmarks open the ride, with accessible stops and five working papers
       await expect(papers).toHaveCount(5);
       const paths = await papers.evaluateAll(links => links.map(link => link.getAttribute("href")));
       expect(new Set(paths).size).toBe(5);
+      expect(paths.slice().sort()).toEqual(initialPapers.sort());
       for (const path of paths) {
         expect(path).toMatch(/^\/[a-z-]+\.pdf$/);
         const response = await request.get(path!);
@@ -28,6 +32,7 @@ test("old bookmarks open the ride, with accessible stops and five working papers
     }
   }
   await expect(page.locator(isMobile ? ".ride-ticket a" : ".projects a")).toHaveAttribute("href", "https://github.com/sariold");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(await page.title());
 });
 
 test("the train moves, pauses and resumes", async ({ page }) => {

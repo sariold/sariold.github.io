@@ -1,4 +1,3 @@
-body { margin: 0; background: #161e1d; }
 .ride {
   --position: 0%;
   --panel-color: #202826;
@@ -164,7 +163,7 @@ body { margin: 0; background: #161e1d; }
   content: ""; position: absolute; inset: calc(28% - 1.5px) 10% auto;
   height: 3px; background: #afb5cd;
 }
-.sr { position: absolute; clip-path: inset(50%); }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 1180px) { .route { width: calc(100vw - 590px); } }
 @media (min-width: 961px) {
   .ride {
