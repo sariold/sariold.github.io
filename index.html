@@ -3,54 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-
-    <!-- Essential SEO Meta Tags -->
-    <title>Diego Renzo Sariol – Software & Machine Learning Engineer</title>
-    <meta
-      name="description"
-      content="Diego Renzo Sariol – Software & Machine Learning Engineer Portfolio. Take a train ride through my experience, technical skills, research papers and GitHub projects."
-    />
-    <meta
-      name="keywords"
-      content="Diego Renzo Sariol, software engineer, machine learning engineer, AI research, full-stack developer, portfolio, sariol.dev"
-    />
+    <title>Diego Renzo Sariol – Software &amp; Machine Learning Engineer</title>
+    <meta name="description" content="Explore Diego Renzo Sariol’s software and machine learning projects, research papers and work as an IT Senior Engineer at American Airlines." />
     <meta name="author" content="Diego Renzo Sariol" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://sariol.dev/">
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://sariol.dev/" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Diego Renzo Sariol" />
+    <meta property="og:url" content="https://sariol.dev/" />
+    <meta property="og:title" content="Diego Renzo Sariol – Software &amp; Machine Learning Engineer" />
+    <meta property="og:description" content="Take a train ride through my work at American Airlines, technical skills, research papers and GitHub projects." />
+    <meta property="og:image" content="https://sariol.dev/train-portfolio.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A cat sits on a train bench beside an airport board showing Diego Renzo Sariol’s name and engineering role at American Airlines." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://sariol.dev/train-portfolio.jpg" />
+    <meta name="twitter:image:alt" content="A cat sits on a train bench beside an airport board showing Diego Renzo Sariol’s name and engineering role at American Airlines." />
 
     <meta name="theme-color" content="#202826" />
     <link rel="icon" href="/favicon.ico?v=portrait" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=portrait" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=portrait" />
-
-    <!-- Apple Touch Icon (for iOS home screen) -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=portrait" />
-
-    <!-- Web App Manifest -->
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Structured Data for Google -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Diego Renzo Sariol",
-        "url": "https://sariol.dev",
-        "sameAs": [
-          "https://github.com/sariold",
-          "https://www.linkedin.com/in/sariold"
-        ],
-        "jobTitle": "Software & Machine Learning Engineer",
-        "alumniOf": {
-          "@type": "EducationalOrganization",
-          "name": "The University of Texas at Austin"
+        "@type": "ProfilePage",
+        "@id": "https://sariol.dev/#profile",
+        "url": "https://sariol.dev/",
+        "name": "Diego Renzo Sariol – Software & Machine Learning Engineer",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://sariol.dev/#diego",
+          "name": "Diego Renzo Sariol",
+          "url": "https://sariol.dev/",
+          "image": "https://sariol.dev/android-chrome-512x512.png",
+          "jobTitle": "IT Senior Engineer",
+          "worksFor": { "@type": "Organization", "name": "American Airlines" },
+          "alumniOf": { "@type": "CollegeOrUniversity", "name": "The University of Texas at Austin" },
+          "sameAs": [
+            "https://github.com/sariold",
+            "https://www.linkedin.com/in/sariold"
+          ]
         }
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-B8Y_t1Zd.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CmIXi6Mu.css">
+    <style>
+      body { margin: 0; background: #161e1d; }
+      .profile { max-width: 40rem; margin: auto; padding: 2rem 6%; color: #fff6dc; font: 1.125rem/1.6 system-ui, sans-serif; }
+      .profile h1, .profile h2 { line-height: 1.2; font-family: Georgia, serif; }
+      .profile a { color: #ffdb8d; text-underline-offset: .2em; }
+      .profile li { margin-block: .5rem; }
+    </style>
+    <script type="module" crossorigin src="/assets/index-CUVaFPwu.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CKeBzy9-.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- React replaces this readable portfolio when the interactive ride starts. -->
+      <main class="profile">
+        <h1>Diego Renzo Sariol</h1>
+        <p>I’m an IT Senior Engineer at American Airlines. My work spans software engineering and machine learning.</p>
+        <p>I build with Python, React, Next.js, C#, .NET, PostgreSQL and Azure AI.</p>
+        <p>
+          <a href="https://github.com/sariold">GitHub projects</a> ·
+          <a href="https://www.linkedin.com/in/sariold">LinkedIn</a> ·
+          <a href="https://drive.google.com/file/d/18XzirHxdL4-H644lQ-cP0jl09CqfyKzE/view?usp=sharing">Résumé</a>
+        </p>
+        <h2>Research papers</h2>
+        <ul>
+          <li><a href="/sentient-stocks.pdf">Sentient Stocks (PDF)</a></li>
+          <li><a href="/imitation-agent.pdf">Imitation Learning Agent (PDF)</a></li>
+          <li><a href="/ensemble-learning.pdf">Ensemble-Based Tuning (PDF)</a></li>
+          <li><a href="/viral-spread.pdf">Viral Spread Simulation (PDF)</a></li>
+          <li><a href="/autonomous-ethics.pdf">Autonomous Vehicle Ethics (PDF)</a></li>
+        </ul>
+        <a href="mailto:diego@sariol.dev">Email Diego</a>
+      </main>
+    </div>
   </body>
 </html>

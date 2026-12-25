@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://sariol.dev/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://sariol.dev/</loc></url>
+  <url><loc>https://sariol.dev/sentient-stocks.pdf</loc></url>
+  <url><loc>https://sariol.dev/imitation-agent.pdf</loc></url>
+  <url><loc>https://sariol.dev/ensemble-learning.pdf</loc></url>
+  <url><loc>https://sariol.dev/viral-spread.pdf</loc></url>
+  <url><loc>https://sariol.dev/autonomous-ethics.pdf</loc></url>
 </urlset>
