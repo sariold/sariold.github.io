@@ -20,8 +20,8 @@ const stamps = {
   GitHub: FiGithub,
 };
 
-function StationStamp({ name }: { name: Stop["name"] }) {
-  const Icon = stamps[name];
+function StationStamp({ name }: { name: Stop["name"] | "Welcome" }) {
+  const Icon = name === "Welcome" ? FaTrain : stamps[name];
   return (
     <svg className="station-stamp" viewBox="0 0 120 120" aria-hidden="true">
       <g fill="none" stroke="currentColor">
@@ -43,19 +43,20 @@ const descriptions = {
   GitHub: "Projects by @sariold",
 };
 
-export default function MobileDetails({ stop, index, arrived }: { stop: Stop; index: number; arrived: boolean }) {
+export default function MobileDetails({ stop, index, arrived, viaVillage }: { stop: Stop; index: number; arrived: boolean; viaVillage: boolean }) {
   const panel = useRef<HTMLDialogElement>(null);
   const title = titles[stop.name];
+  const name = viaVillage ? "Welcome" : stop.name;
   const open = () => panel.current?.showModal();
   return <>
     <section className="ride-ticket">
       <div className="ticket-main">
         <small><FaTrain /> {arrived ? "Now at" : "Next stop"}</small>
-        <strong className={stop.name === "Info Center" ? "long-name" : undefined}>{stop.name}</strong>
-        <span>{descriptions[stop.name]}</span>
+        <strong className={stop.name === "Info Center" ? "long-name" : undefined}>{name}</strong>
+        <span>{viaVillage ? "Via Fishing Village" : descriptions[stop.name]}</span>
       </div>
-      <StationStamp name={stop.name} />
-      <div className="ticket-stub" aria-hidden="true"><small>STOP</small><b>0{index + 1}</b></div>
+      <StationStamp name={name} />
+      <div className="ticket-stub" aria-hidden="true"><small>STOP</small><b>0{viaVillage ? 0 : index + 1}</b></div>
       {stop.name === "GitHub"
         ? <a href="https://github.com/sariold" target="_blank" rel="noopener">{title} <FiArrowUpRight /></a>
         : <button aria-haspopup="dialog" onClick={open}>{title} <FiMaximize2 /></button>}
