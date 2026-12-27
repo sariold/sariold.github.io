@@ -44,6 +44,8 @@ A repeat run should report `No changes`. To use checkouts in other locations, pa
 
 For an existing install, use the pinned Dexavyr source and runtime digest in `scripts/bootstrap-tools.mjs`. From the portfolio root, preview `node ../dexavyr/scripts/project.js update . --pin=<runtime-digest> --dry-run`. Review the preview, repeat without `--dry-run`, then rerun the bootstrap preview.
 
+When upgrading from `32d1fb6`, the preview may flag `docs/dexavyr/adapter.md`. Compare it with `git -C ../dexavyr show 32d1fb6:templates/adapter.md`. Only if it matches the old default, refresh it from `.dexavyr/runtime/templates/adapter.md` and repeat the preview. Preserve custom adapters and review differences before making changes.
+
 ### Open the private board
 
 ```sh
